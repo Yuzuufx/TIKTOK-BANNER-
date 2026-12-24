@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajiningg 1470×672 Banner Studio — Intense Zine &amp; 5-Style Switcher</title>
+<style>
+  :root {
+    --bg-app: #0B0B0E;
+    --bg-panel: #131317;
+    --bg-card: #1B1B21;
+    --bg-input: #0F0F13;
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #FFFFFF;
+    --text-dim: #A1A1AA;
+    --font-display: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'Cascadia Mono', 'Consolas', monospace;
+    --font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-app);
+    color: var(--text);
+    font-family: var(--font-ui);
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 396px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .brand-header {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    background: #FFFFFF;
+    color: #000000;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 3px 3px 0 #555;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .controls-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 13px 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .controls-scroll::-webkit-scrollbar { width: 6px; }
+  .controls-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+  .section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #FFFFFF;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  input[type="text"], select {
+    width: 100%;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: #fff;
+    padding: 0 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: #FFFFFF; }
+
+  input[type="range"] { width: 100%; accent-color: #FFFFFF; cursor: pointer; }
+
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .chip-btn {
+    border: 1.5px solid var(--border);
+    background: var(--bg-input);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .chip-btn .chip-sub {
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0.68;
+    white-space: nowrap;
+  }
+  .chip-btn:hover { border-color: rgba(255,255,255,0.55); }
+  .chip-btn.active { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }
+  .chip-btn.active .chip-sub { opacity: 0.82; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.8px;
+    color: #F4F4F5;
+    gap: 8px;
+  }
+
+  .switch { position: relative; width: 36px; height: 20px; display: inline-block; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #2C2C34;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: transform 0.18s;
+  }
+  .switch input:checked + .slider { background: #FFFFFF; }
+  .switch input:checked + .slider::before { transform: translateX(16px); background: #000000; }
+
+  .export-footer {
+    padding: 12px 15px;
+    border-top: 1px solid var(--border);
+    background: #0F0F13;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .btn-primary {
+    height: 39px;
+    border-radius: 9px;
+    border: 2px solid #FFFFFF;
+    background: #FFFFFF;
+    color: #000000;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { filter: brightness(0.9); }
+
+  .btn-secondary {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: #fff;
+    font-size: 11.8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.08); }
+
+  /* Preview Stage */
+  .main-stage {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: radial-gradient(circle at 50% 45%, #202026 0%, #0B0B0E 74%);
+  }
+
+  .stage-toolbar {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(15, 15, 19, 0.92);
+  }
+
+  .res-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-input);
+    letter-spacing: 0.08em;
+  }
+
+  .toolbar-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  .btn-mini {
+    height: 31px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: #fff;
+    font-size: 11.8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-mini:hover { border-color: #FFFFFF; }
+
+  .viewport-wrap {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .canvas-frame-outer {
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.25);
+    background-color: #222228;
+    background-image:
+      linear-gradient(45deg, #303038 25%, transparent 25%),
+      linear-gradient(-45deg, #303038 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #303038 75%),
+      linear-gradient(-45deg, transparent 75%, #303038 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+
+  #preview-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .stage-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10.8px;
+    color: var(--text-dim);
+    background: rgba(11, 11, 14, 0.9);
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #FFFFFF;
+    color: #000000;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 920px) {
+    .app-shell { grid-template-columns: 1fr; grid-template-rows: 50vh 50vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="brand-badge">壱</div>
+      <div>
+        <div class="brand-title">Ajiningg Banner Studio</div>
+        <div class="brand-sub">1470×672 Intense Zine &amp; 5-Style Switcher</div>
+      </div>
+    </div>
+
+    <div class="controls-scroll">
+      <!-- Text & Identity -->
+      <div class="section">
+        <div class="section-title">Text &amp; Identity</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inp-name">Name Text</label>
+            <input id="inp-name" type="text" value="Ajiningg">
+          </div>
+          <div class="field">
+            <label for="inp-jp">Japanese Text</label>
+            <input id="inp-jp" type="text" value="アジニング">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inp-stamp">Top Stamp</label>
+            <input id="inp-stamp" type="text" value="ART DEPT.">
+          </div>
+          <div class="field">
+            <label for="inp-sub">Top Sub Label</label>
+            <input id="inp-sub" type="text" value="TOKYO // 2027">
+          </div>
+        </div>
+        <div class="field">
+          <label for="inp-bot-prefix">Bottom Badge Prefix (kosongkan jika tanpa //)</label>
+          <input id="inp-bot-prefix" type="text" value="衝撃美学" placeholder="e.g. 衝撃美学">
+        </div>
+        <div class="field">
+          <label for="inp-ribbon-bot">Bottom Ribbon Text</label>
+          <input id="inp-ribbon-bot" type="text" value="壱・弐・参・肆・伍 // AJININGG ART DEPT // 1470×672 //">
+        </div>
+        <div class="field">
+          <label for="inp-ribbon-top">Top Ribbon Text</label>
+          <input id="inp-ribbon-top" type="text" value="アジニング ★ 衝撃 ★ 美学 ★ 覚醒 ★ 無双 ★ 限界突破 ★">
+        </div>
+      </div>
+
+      <!-- 5 Text Styles -->
+      <div class="section">
+        <div class="section-title">5 Text Styles (Click to Lock/Preview)</div>
+        <div class="style-grid" id="style-chips">
+          <button type="button" class="chip-btn active" data-style="0">
+            <span>AUTO 1→5</span>
+            <span class="chip-sub">Full Cycle</span>
+          </button>
+          <button type="button" class="chip-btn" data-style="1">
+            <span>01 CONDENSED</span>
+            <span class="chip-sub">⚡ Lightning</span>
+          </button>
+          <button type="button" class="chip-btn" data-style="2">
+            <span>02 OUTLINE</span>
+            <span class="chip-sub">▦ Box Flow</span>
+          </button>
+          <button type="button" class="chip-btn" data-style="3">
+            <span>03 SPLIT GRIT</span>
+            <span class="chip-sub">◩ Glitch Tear</span>
+          </button>
+          <button type="button" class="chip-btn" data-style="4">
+            <span>04 RAZOR CUT</span>
+            <span class="chip-sub">» Chevron Rush</span>
+          </button>
+          <button type="button" class="chip-btn" data-style="5">
+            <span>05 ECHO</span>
+            <span class="chip-sub">◉ Op-Art Wave</span>
+          </button>
+        </div>
+
+        <div class="field-row" style="margin-top:3px;">
+          <div class="field">
+            <label for="inp-backdrop">Color Mode</label>
+            <select id="inp-backdrop">
+              <option value="white" selected>Pure White</option>
+              <option value="black">Inverted Noir</option>
+              <option value="transparent">Transparent BG</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-speed">Cut Speed <span id="lbl-speed">2.20s</span></label>
+            <input id="inp-speed" type="range" min="650" max="4000" step="50" value="2200">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-intensity">BG Intensity <span id="lbl-intensity">100%</span></label>
+          <input id="inp-intensity" type="range" min="40" max="100" step="5" value="100">
+        </div>
+      </div>
+
+      <!-- Visual FX Toggles -->
+      <div class="section">
+        <div class="section-title">Visual FX &amp; Impact Layers</div>
+        <div class="toggle-row"><span>Japanese Text Background</span><label class="switch"><input id="chk-jp" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Intense Art Splash BG (Full-Bleed)</span><label class="switch"><input id="chk-splash" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Manga Speed Lines (集中線)</span><label class="switch"><input id="chk-lines" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Diagonal Impact Slash</span><label class="switch"><input id="chk-slash" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Halftone Dot Print Texture</span><label class="switch"><input id="chk-halftone" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Camera Impact Shake</span><label class="switch"><input id="chk-shake" type="checkbox" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>1-Frame Invert Flash</span><label class="switch"><input id="chk-invert" type="checkbox" checked><span class="slider"></span></label></div>
+      </div>
+    </div>
+
+    <div class="export-footer">
+      <button type="button" class="btn-primary" id="btn-download">
+        Download Ready 1470×672 HTML
+      </button>
+      <button type="button" class="btn-secondary" id="btn-copy-query">
+        Copy URL Query String (overlay.html)
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-stage">
+    <div class="stage-toolbar">
+      <span class="res-pill">CANVAS: 1470 × 672 PX</span>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-mini" id="btn-fire-impact">⚡ Fire Impact Cut</button>
+        <button type="button" class="btn-mini" id="btn-restart-loop">↻ Restart 1→5 Loop</button>
+      </div>
+    </div>
+
+    <div class="viewport-wrap" id="viewport-wrap">
+      <div class="canvas-frame-outer" id="frame-outer">
+        <iframe id="preview-iframe" title="Ajiningg 1470x672 Banner Preview"></iframe>
+      </div>
+      <div class="stage-hint">OBS Browser Source: Width 1470 × Height 672 px • Hotkeys: 1–5 lock style, 0 / Space auto-loop</div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast">Saved!</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ======================================================================
+     CLEAN JS OVERLAY HTML BUILDER (ZERO BASE64!)
+     Generates standalone 1470x672 OBS Browser Source HTML & iframe.srcdoc
+     ====================================================================== */
+  function buildOverlayHtml(cfg) {
+    const safeJson = JSON.stringify(cfg).replace(/<\//g, '<\\/');
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${(cfg.name || 'Ajiningg').replace(/</g, '&lt;')} — 1470×672 Intense Zine Banner</title>
+<style>
+  :root {
+    --banner-w: 1470px;
+    --banner-h: 672px;
+    --preview-ratio: ${Number(cfg.previewRatio || 1)};
+    --bg-intensity: ${Math.max(0.4, Math.min(1, Number(cfg.bgIntensity ?? 100) / 100))};
+    --bg: #FFFFFF;
+    --ink: #000000;
+    --halo: #FFFFFF;
+    --kanji-shadow: rgba(0, 0, 0, 0.24);
+    --font-condensed: 'Impact', 'Haettenschweiler', 'Bahnschrift', 'Arial Narrow', sans-serif;
+    --font-heavy: 'Arial Black', 'Segoe UI Black', 'Segoe UI', sans-serif;
+    --font-brutal: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+    --font-mono: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+    --font-jp: 'Yu Gothic', 'Meiryo', 'BIZ UDGothic', 'MS Gothic', sans-serif;
+  }
+
+  body.backdrop-black {
+    --bg: #000000;
+    --ink: #FFFFFF;
+    --halo: #000000;
+    --kanji-shadow: rgba(255, 255, 255, 0.24);
+  }
+
+  body.backdrop-transparent {
+    --bg: transparent;
+    --ink: #000000;
+    --halo: #FFFFFF;
+    --kanji-shadow: rgba(0, 0, 0, 0.24);
+  }
+
+  body.impact-invert {
+    --bg: #000000;
+    --ink: #FFFFFF;
+    --halo: #000000;
+    --kanji-shadow: rgba(255, 255, 255, 0.30);
+  }
+
+  body.backdrop-black.impact-invert {
+    --bg: #FFFFFF;
+    --ink: #000000;
+    --halo: #FFFFFF;
+    --kanji-shadow: rgba(0, 0, 0, 0.30);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    display: grid;
+    place-items: center;
+  }
+
+  .banner-viewport {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: var(--banner-w);
+    height: var(--banner-h);
+    transform: translate(-50%, -50%) scale(var(--preview-ratio));
+    transform-origin: center center;
+    overflow: hidden;
+    background: var(--bg);
+    transition: background-color 0.04s linear;
+  }
+
+  .camera-rig {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  .camera-rig.do-shake {
+    animation: impactShake 0.28s steps(6, end) forwards;
+  }
+
+  @keyframes impactShake {
+    0%   { transform: translate(0, 0) scale(1.06) rotate(0deg); }
+    16%  { transform: translate(-12px, 8px) scale(1.04) rotate(-1.2deg); }
+    33%  { transform: translate(11px, -8px) scale(1.03) rotate(1.1deg); }
+    50%  { transform: translate(-8px, -4px) scale(1.02) rotate(-0.7deg); }
+    66%  { transform: translate(6px, 5px) scale(1.01) rotate(0.4deg); }
+    83%  { transform: translate(-2px, 2px) scale(1.004) rotate(-0.2deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  }
+
+  /* z:2 Intense Crisp Halftone Dots */
+  .halftone-layer {
+    position: absolute;
+    inset: -32px;
+    background-image: radial-gradient(var(--ink) 2.4px, transparent 2.5px);
+    background-size: 14px 14px;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.06) 18%, rgba(0,0,0,0.92) 78%);
+    mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0.06) 18%, rgba(0,0,0,0.92) 78%);
+    opacity: calc(var(--bg-intensity) * 0.86);
+    pointer-events: none;
+    z-index: 2;
+    animation: halftoneDrift 12s linear infinite;
+  }
+
+  @keyframes halftoneDrift {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    50%  { transform: translate(-14px, 14px) rotate(0.8deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+
+  /* z:4 Full-Bleed Intense Pitch-Black Animated Background & Speed Lines Canvas */
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1470px;
+    height: 672px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* z:5 Giant Bold Kanji Watermark (thick black stroke + hard shadow, alive!) */
+  .jp-kanji-bg {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .jp-kanji-glyph {
+    font-family: var(--font-jp);
+    font-size: 470px;
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 8px var(--ink);
+    text-shadow: 14px 14px 0 var(--kanji-shadow);
+    opacity: calc(var(--bg-intensity) * 0.50);
+    animation: kanjiBreathe 3.2s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .jp-kanji-glyph.pop {
+    animation: kanjiPunch 0.36s cubic-bezier(0.18, 1.5, 0.3, 1) forwards, kanjiBreathe 3.2s ease-in-out 0.36s infinite;
+  }
+
+  @keyframes kanjiBreathe {
+    0%, 100% { transform: scale(1) rotate(-4deg); }
+    50%      { transform: scale(1.06) rotate(-1.5deg); }
+  }
+
+  @keyframes kanjiPunch {
+    0%   { transform: scale(1.32) rotate(-10deg); opacity: 0.9; }
+    100% { transform: scale(1) rotate(-4deg); opacity: calc(var(--bg-intensity) * 0.50); }
+  }
+
+  /* z:6 Bold Crisp Vertical Japanese Ticker Columns */
+  .jp-ticker-wrap {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    overflow: hidden;
+  }
+
+  .jp-col {
+    position: absolute;
+    top: -100%;
+    bottom: -100%;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--font-jp);
+    font-weight: 900;
+    white-space: nowrap;
+    letter-spacing: 0.22em;
+    pointer-events: none;
+  }
+
+  .jp-col-left {
+    left: 24px;
+    font-size: 28px;
+    color: transparent;
+    -webkit-text-stroke: 2.4px var(--ink);
+    opacity: calc(var(--bg-intensity) * 0.90);
+    animation: jpScrollDown 10.5s linear infinite;
+  }
+
+  .jp-col-right {
+    right: 24px;
+    font-size: 28px;
+    color: var(--ink);
+    opacity: calc(var(--bg-intensity) * 0.85);
+    animation: jpScrollUp 12.5s linear infinite;
+  }
+
+  .jp-col-inner-l {
+    left: 72px;
+    font-size: 16px;
+    letter-spacing: 0.28em;
+    color: var(--ink);
+    opacity: calc(var(--bg-intensity) * 0.65);
+    animation: jpScrollUp 14s linear infinite;
+  }
+
+  .jp-col-inner-r {
+    right: 72px;
+    font-size: 16px;
+    letter-spacing: 0.28em;
+    color: transparent;
+    -webkit-text-stroke: 1.6px var(--ink);
+    opacity: calc(var(--bg-intensity) * 0.68);
+    animation: jpScrollDown 16s linear infinite;
+  }
+
+  @keyframes jpScrollDown {
+    from { transform: translateY(-20%); }
+    to   { transform: translateY(20%); }
+  }
+
+  @keyframes jpScrollUp {
+    from { transform: translateY(20%); }
+    to   { transform: translateY(-20%); }
+  }
+
+  /* z:9 Bold Inverted High-Contrast Zine Ribbons */
+  .jp-ribbon {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    display: flex;
+    white-space: nowrap;
+    font-family: var(--font-jp);
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.24em;
+    color: var(--halo);
+    background: var(--ink);
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding: 5px 0;
+    z-index: 9;
+    overflow: hidden;
+  }
+
+  .jp-ribbon-top { top: 26px; transform: rotate(-0.8deg); }
+  .jp-ribbon-bot { bottom: 26px; transform: rotate(0.8deg); }
+
+  .jp-ribbon-track {
+    display: inline-block;
+    animation: ribbonSlide 10.5s linear infinite;
+  }
+
+  .jp-ribbon-bot .jp-ribbon-track {
+    animation-direction: reverse;
+    animation-duration: 12.5s;
+  }
+
+  @keyframes ribbonSlide {
+    from { transform: translateX(0%); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* z:26 Diagonal Piercing Energy Slash */
+  .impact-slash {
+    position: absolute;
+    left: -20%;
+    top: 50%;
+    width: 140%;
+    height: 16px;
+    background: var(--halo);
+    border-top: 3.5px solid var(--ink);
+    border-bottom: 3.5px solid var(--ink);
+    transform: translateY(-50%) rotate(var(--slash-angle, -18deg)) scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 26;
+  }
+
+  .impact-slash.fire {
+    animation: slashSweep 0.34s cubic-bezier(0.15, 0.9, 0.2, 1) forwards;
+  }
+
+  @keyframes slashSweep {
+    0%   { transform: translateY(-50%) rotate(var(--slash-angle, -18deg)) scaleX(0); opacity: 1; }
+    42%  { transform: translateY(-50%) rotate(var(--slash-angle, -18deg)) scaleX(1); opacity: 1; }
+    100% { transform: translateY(-50%) rotate(var(--slash-angle, -18deg)) scaleX(1) scaleY(0); opacity: 0; }
+  }
+
+  /* z:22-24 Editorial Frame, Reg Marks & Metadata Stamps */
+  .zine-frame {
+    position: absolute;
+    inset: 14px;
+    border: 3px solid var(--ink);
+    pointer-events: none;
+    z-index: 22;
+  }
+
+  .reg-mark {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+    z-index: 23;
+  }
+  .reg-mark::before, .reg-mark::after {
+    content: '';
+    position: absolute;
+    background: var(--ink);
+  }
+  .reg-mark::before { left: 11px; top: 0; width: 2.5px; height: 24px; }
+  .reg-mark::after  { top: 11px; left: 0; height: 2.5px; width: 24px; }
+  .reg-tl { top: 68px; left: 32px; }
+  .reg-tr { top: 68px; right: 32px; }
+  .reg-bl { bottom: 68px; left: 32px; }
+  .reg-br { bottom: 68px; right: 32px; }
+
+  .meta-stamp-top {
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink);
+    z-index: 24;
+  }
+
+  .meta-box {
+    border: 2.5px solid var(--ink);
+    padding: 2px 10px;
+    background: var(--halo);
+  }
+
+  #top-sub {
+    background: var(--ink);
+    color: var(--halo);
+    padding: 2px 10px;
+    border: 2px solid var(--ink);
+  }
+
+  .meta-stamp-bot {
+    position: absolute;
+    bottom: 66px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    z-index: 24;
+    color: var(--ink);
+  }
+
+  .style-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    background: var(--halo);
+    padding: 3px 12px;
+    border: 2px solid var(--ink);
+  }
+
+  .counter-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .counter-dot {
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--ink);
+    background: var(--halo);
+    transition: background-color 0.1s ease, transform 0.18s ease;
+  }
+  .counter-dot.active {
+    background: var(--ink);
+    transform: rotate(45deg) scale(1.14);
+  }
+
+  .jp-sub-label {
+    font-family: var(--font-jp);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.30em;
+    background: var(--ink);
+    color: var(--halo);
+    padding: 2px 12px;
+    border: 2px solid var(--ink);
+  }
+
+  /* ======================================================================
+     z:18 CENTER NAME STAGE — 5 DISTINCT ENTRANCE + LIVING ANIMATIONS
+     ====================================================================== */
+  .name-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 36px;
+    z-index: 18;
+    pointer-events: none;
+  }
+
+  .name-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  .name-text {
+    display: none;
+    color: var(--ink);
+    position: relative;
+    line-height: 0.92;
+  }
+
+  /* ---------- STYLE 01: CONDENSED (Electric Stamp Slam + High-Voltage Jitter) ---------- */
+  .mode-style-1 .s1-condensed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .s1-top-micro {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.30em;
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+    padding: 3px 16px;
+    background: var(--halo);
+    color: var(--ink);
+  }
+  .s1-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .s1-side {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 900;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.18em;
+    border: 2.5px solid var(--ink);
+    padding: 7px 3px;
+    background: var(--halo);
+    color: var(--ink);
+    animation: s1SideStrobe 0.72s steps(2, end) infinite;
+  }
+  .s1-side:last-child { animation-delay: 0.36s; }
+  .s1-main {
+    font-family: var(--font-condensed);
+    font-size: 168px;
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: 0.015em;
+    text-transform: uppercase;
+    color: var(--ink);
+    -webkit-text-stroke: 12px var(--halo);
+    paint-order: stroke fill;
+    transform: scaleY(1.22);
+    transform-origin: center;
+    padding: 16px 14px;
+    text-shadow: 9px 9px 0 var(--ink);
+    will-change: transform, text-shadow;
+  }
+  .mode-style-1.enter-snap .s1-main {
+    animation:
+      s1StampSlam 0.36s cubic-bezier(0.14, 1.48, 0.25, 1) forwards,
+      s1VoltJitter 0.22s steps(3, end) 0.36s infinite,
+      s1ShadowPulse 0.44s steps(2, end) 0.36s infinite;
+  }
+  .s1-main.live-only {
+    animation:
+      s1VoltJitter 0.22s steps(3, end) infinite,
+      s1ShadowPulse 0.44s steps(2, end) infinite;
+  }
+  @keyframes s1StampSlam {
+    0%   { transform: scaleY(2.3) scaleX(0.65) translateY(-40px); opacity: 0.25; }
+    58%  { transform: scaleY(1.16) scaleX(1.06) translateY(4px); opacity: 1; }
+    100% { transform: scaleY(1.22) scaleX(1) translateY(0); opacity: 1; }
+  }
+  @keyframes s1VoltJitter {
+    0%   { transform: translate(0, 0) scaleY(1.22); }
+    25%  { transform: translate(-3px, 2px) scaleY(1.25); }
+    50%  { transform: translate(4px, -2px) scaleY(1.20); }
+    75%  { transform: translate(-2px, -3px) scaleY(1.24); }
+    100% { transform: translate(2px, 1px) scaleY(1.22); }
+  }
+  @keyframes s1ShadowPulse {
+    0%, 100% { text-shadow: 6px 6px 0 var(--ink); }
+    50%      { text-shadow: 13px 13px 0 var(--ink); }
+  }
+  @keyframes s1SideStrobe {
+    0%, 100% { background: var(--halo); color: var(--ink); }
+    50%      { background: var(--ink); color: var(--halo); }
+  }
+  .s1-sub {
+    margin-top: 8px;
+    font-family: var(--font-jp);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.42em;
+    color: var(--halo);
+    background: var(--ink);
+    padding: 2px 14px;
+  }
+
+  /* ---------- STYLE 02: OUTLINE (Diagonal Fly-In + Out-of-Phase Elastic Orbit) ---------- */
+  .mode-style-2 .s2-manga {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: rotate(-3.5deg);
+  }
+  .s2-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .s2-echo {
+    position: absolute;
+    inset: 0;
+    font-family: var(--font-heavy);
+    font-size: 152px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: transparent;
+    -webkit-text-stroke: 4px var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .s2-echo-2 { transform: translate(24px, 22px); opacity: 0.72; }
+  .s2-echo-1 { transform: translate(12px, 11px); opacity: 0.96; }
+  .s2-main {
+    position: relative;
+    font-family: var(--font-heavy);
+    font-size: 152px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--halo);
+    -webkit-text-stroke: 12px var(--ink);
+    paint-order: stroke fill;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .mode-style-2.enter-snap .s2-echo-2 {
+    animation: s2FlyIn2 0.38s cubic-bezier(0.16, 1.35, 0.3, 1) forwards, s2EchoOrbitA 2.2s ease-in-out 0.38s infinite;
+  }
+  .mode-style-2.enter-snap .s2-echo-1 {
+    animation: s2FlyIn1 0.34s cubic-bezier(0.16, 1.35, 0.3, 1) forwards, s2EchoOrbitB 1.6s ease-in-out 0.34s infinite;
+  }
+  .mode-style-2.enter-snap .s2-main {
+    animation: s2MainRock 1.8s ease-in-out infinite;
+  }
+  .s2-tag {
+    margin-top: 22px;
+    font-family: var(--font-jp);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.32em;
+    color: var(--halo);
+    background: var(--ink);
+    padding: 5px 24px;
+    transform: skewX(-12deg);
+    animation: s2TagSlide 1.4s ease-in-out infinite;
+  }
+  @keyframes s2FlyIn2 {
+    0%   { transform: translate(95px, 65px) scale(1.12); opacity: 0; }
+    100% { transform: translate(30px, 28px) scale(1); opacity: 0.72; }
+  }
+  @keyframes s2FlyIn1 {
+    0%   { transform: translate(-95px, -65px) scale(1.12); opacity: 0; }
+    100% { transform: translate(15px, 14px) scale(1); opacity: 0.96; }
+  }
+  @keyframes s2EchoOrbitA {
+    0%, 100% { transform: translate(30px, 28px); }
+    25%      { transform: translate(20px, -4px); }
+    50%      { transform: translate(12px, -6px); }
+    75%      { transform: translate(26px, 16px); }
+  }
+  @keyframes s2EchoOrbitB {
+    0%, 100% { transform: translate(15px, 14px); }
+    50%      { transform: translate(-6px, 8px); }
+  }
+  @keyframes s2MainRock {
+    0%, 100% { transform: rotate(-5deg) scale(1.03); }
+    50%      { transform: rotate(-2deg) scale(0.98); }
+  }
+  @keyframes s2TagSlide {
+    0%, 100% { transform: skewX(-12deg) translateX(-14px); }
+    50%      { transform: skewX(-12deg) translateX(14px); }
+  }
+
+  /* ---------- STYLE 03: SPLIT GRIT (Crash Split + Asymmetric Shear Glitch + Live Barcode) ---------- */
+  .mode-style-3 .s3-split {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+  .s3-box {
+    position: relative;
+    display: inline-block;
+    padding: 20px 58px;
+    border: 5px solid var(--ink);
+    background: var(--halo);
+    box-shadow: 14px 14px 0 var(--ink);
+    filter: url(#ink-grit);
+    animation: s3BoxKick 1.3s steps(2, end) infinite;
+  }
+  .s3-stack {
+    position: relative;
+    font-family: var(--font-brutal);
+    font-size: 136px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .s3-base { color: transparent; }
+  .s3-top, .s3-bot {
+    position: absolute;
+    inset: 0;
+    color: var(--ink);
+    will-change: transform;
+  }
+  .s3-top {
+    clip-path: polygon(0 0, 100% 0, 100% 47%, 0 47%);
+  }
+  .s3-bot {
+    clip-path: polygon(0 53%, 100% 53%, 100% 100%, 0 100%);
+  }
+  .mode-style-3.enter-snap .s3-top {
+    animation: s3CrashTop 0.30s cubic-bezier(0.12, 1.35, 0.25, 1) forwards, s3ShearTop 0.72s steps(5, end) 0.30s infinite;
+  }
+  .mode-style-3.enter-snap .s3-bot {
+    animation: s3CrashBot 0.30s cubic-bezier(0.12, 1.35, 0.25, 1) forwards, s3ShearBot 0.72s steps(5, end) 0.30s infinite;
+  }
+  .s3-cutline {
+    position: absolute;
+    left: -16px;
+    right: -16px;
+    top: 50%;
+    height: 6px;
+    background: var(--halo);
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: translateY(-50%);
+    animation: s3CutFlash 0.34s steps(2, end) infinite;
+  }
+  @keyframes s3CrashTop {
+    0%   { transform: translateX(-160px); opacity: 0.2; }
+    100% { transform: translateX(-8px); opacity: 1; }
+  }
+  @keyframes s3CrashBot {
+    0%   { transform: translateX(160px); opacity: 0.2; }
+    100% { transform: translateX(8px); opacity: 1; }
+  }
+  @keyframes s3ShearTop {
+    0%   { transform: translate(-14px, 0); }
+    20%  { transform: translate(12px, -3px); }
+    40%  { transform: translate(-4px, 0); }
+    60%  { transform: translate(18px, 2px); }
+    80%  { transform: translate(-10px, 0); }
+    100% { transform: translate(-14px, 0); }
+  }
+  @keyframes s3ShearBot {
+    0%   { transform: translate(14px, 0); }
+    20%  { transform: translate(-12px, 3px); }
+    40%  { transform: translate(6px, 0); }
+    60%  { transform: translate(-18px, -2px); }
+    80%  { transform: translate(10px, 0); }
+    100% { transform: translate(14px, 0); }
+  }
+  @keyframes s3CutFlash {
+    0%, 100% { background: var(--halo); }
+    50%      { background: var(--ink); }
+  }
+  @keyframes s3BoxKick {
+    0%, 88%, 100% { transform: translate(0, 0); }
+    92%           { transform: translate(-4px, 2px); }
+    96%           { transform: translate(4px, -2px); }
+  }
+  .s3-barcode {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 28px;
+    margin-top: 4px;
+    background: var(--halo);
+    padding: 3px 10px;
+    border: 2px solid var(--ink);
+  }
+  .s3-barcode i {
+    display: block;
+    height: 20px;
+    background: var(--ink);
+    transform-origin: bottom center;
+    animation: s3BarcodeScan 0.75s ease-in-out infinite;
+    animation-delay: calc(var(--bi) * 0.045s);
+  }
+  @keyframes s3BarcodeScan {
+    0%, 100% { transform: scaleY(0.55); opacity: 0.45; }
+    50%      { transform: scaleY(1.15); opacity: 1; }
+  }
+
+  /* ---------- STYLE 04: RAZOR CUT (NO SCRIBBLE! Katana Whip + Per-Char Wave + Blade Glint) ---------- */
+  .mode-style-4 .s4-razor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .s4-frame {
+    position: relative;
+    display: inline-block;
+    padding: 18px 42px 14px;
+    overflow: hidden;
+  }
+  .mode-style-4.enter-snap .s4-frame {
+    animation: s4WhipLunge 0.34s cubic-bezier(0.12, 1.42, 0.25, 1) forwards;
+  }
+  @keyframes s4WhipLunge {
+    0%   { transform: translateX(-240px) skewX(-36deg) scaleX(1.3); opacity: 0.2; }
+    65%  { transform: translateX(18px) skewX(-6deg) scaleX(0.98); opacity: 1; }
+    100% { transform: translateX(0) skewX(0deg) scaleX(1); opacity: 1; }
+  }
+  /* Tight L-bracket corner ticks only (NOT a full box/ring!) */
+  .s4-bracket {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 6px solid var(--ink);
+    pointer-events: none;
+    animation: s4BracketPulse 0.9s steps(2, end) infinite;
+  }
+  .s4-br-tl { top: 4px; left: 8px; border-right: 0; border-bottom: 0; }
+  .s4-br-br { bottom: 4px; right: 8px; border-left: 0; border-top: 0; }
+  @keyframes s4BracketPulse {
+    0%, 100% { transform: translate(0, 0); }
+    50%      { transform: translate(-4px, -3px); }
+  }
+  .s4-br-br { animation-name: s4BracketPulseBr; }
+  @keyframes s4BracketPulseBr {
+    0%, 100% { transform: translate(0, 0); }
+    50%      { transform: translate(4px, 3px); }
+  }
+  .s4-word {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-brutal);
+    font-size: 158px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    transform: skewX(-12deg);
+    white-space: nowrap;
+  }
+  .s4-char {
+    display: inline-block;
+    color: var(--ink);
+    -webkit-text-stroke: 10px var(--halo);
+    paint-order: stroke fill;
+    text-shadow: 7px 7px 0 var(--ink);
+    transform-origin: bottom center;
+    animation: s4CharWave 1.0s cubic-bezier(0.22, 1.35, 0.36, 1) infinite;
+    animation-delay: calc(var(--ci) * 0.08s);
+    will-change: transform;
+  }
+  @keyframes s4CharWave {
+    0%, 62%, 100% { transform: translateY(0) rotate(0deg); }
+    24%           { transform: translateY(-16px) rotate(3deg); }
+    42%           { transform: translateY(4px) rotate(-1.5deg); }
+  }
+  /* Sweeping razor glint bar across text */
+  .s4-glint {
+    position: absolute;
+    top: -30%;
+    left: -25%;
+    width: 58px;
+    height: 160%;
+    background: linear-gradient(90deg, transparent 0%, var(--halo) 42%, var(--halo) 58%, transparent 100%);
+    border-left: 3px solid var(--ink);
+    border-right: 3px solid var(--ink);
+    transform: skewX(-24deg);
+    opacity: 0.9;
+    pointer-events: none;
+    animation: s4GlintSweep 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes s4GlintSweep {
+    0%   { left: -25%; opacity: 0; }
+    15%  { opacity: 0.92; }
+    75%  { opacity: 0.92; }
+    100% { left: 118%; opacity: 0; }
+  }
+  .s4-sub-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .s4-slashes {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    background: var(--halo);
+    padding: 0 4px;
+  }
+  .s4-sub-jp {
+    font-family: var(--font-jp);
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 0.42em;
+    color: var(--halo);
+    background: var(--ink);
+    padding: 4px 20px;
+    transform: skewX(-12deg);
+  }
+  .s4-speedbar {
+    position: relative;
+    width: 480px;
+    height: 6px;
+    background: var(--halo);
+    border: 1.5px solid var(--ink);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .s4-speedbar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    background: var(--ink);
+    animation: s4UnderlineWhip 0.85s linear infinite;
+  }
+  @keyframes s4UnderlineWhip {
+    0%   { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+  }
+
+  /* ---------- STYLE 05: ECHO (Accordion Fan + Alternating Counter-Scroll + Core Pump) ---------- */
+  .mode-style-5 .s5-poster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .s5-echo-line {
+    font-family: var(--font-heavy);
+    font-size: 68px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 0.88;
+    color: var(--halo);
+    -webkit-text-stroke: 3.5px var(--ink);
+    paint-order: stroke fill;
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+  .s5-top-2 { opacity: 0.56; }
+  .s5-top-1 { opacity: 0.86; }
+  .s5-bot-1 { opacity: 0.86; }
+  .s5-bot-2 { opacity: 0.56; }
+  .mode-style-5.enter-snap .s5-top-2 {
+    animation: s5FanTop2 0.34s cubic-bezier(0.14, 1.4, 0.25, 1) forwards, s5SlideRight 2.6s ease-in-out 0.34s infinite;
+  }
+  .mode-style-5.enter-snap .s5-top-1 {
+    animation: s5FanTop1 0.30s cubic-bezier(0.14, 1.4, 0.25, 1) forwards, s5SlideLeft 2.0s ease-in-out 0.30s infinite;
+  }
+  .mode-style-5.enter-snap .s5-bot-1 {
+    animation: s5FanBot1 0.30s cubic-bezier(0.14, 1.4, 0.25, 1) forwards, s5SlideRight 2.0s ease-in-out 0.30s infinite;
+  }
+  .mode-style-5.enter-snap .s5-bot-2 {
+    animation: s5FanBot2 0.34s cubic-bezier(0.14, 1.4, 0.25, 1) forwards, s5SlideLeft 2.6s ease-in-out 0.34s infinite;
+  }
+  .s5-core-block {
+    margin: 7px 0;
+    padding: 11px 46px;
+    background: var(--ink);
+    color: var(--halo);
+    font-family: var(--font-heavy);
+    font-size: 94px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 0.94;
+    border: 4.5px solid var(--ink);
+    box-shadow: 0 0 0 6px var(--halo), 0 0 0 11px var(--ink);
+    white-space: nowrap;
+    animation: s5CorePump 1.1s ease-in-out infinite, s5RingBeat 1.1s ease-in-out infinite;
+    will-change: transform, letter-spacing;
+  }
+  @keyframes s5FanTop2 { 0% { transform: translateY(110px); opacity: 0; } 100% { transform: translateY(0); opacity: 0.56; } }
+  @keyframes s5FanTop1 { 0% { transform: translateY(55px); opacity: 0; }  100% { transform: translateY(0); opacity: 0.86; } }
+  @keyframes s5FanBot1 { 0% { transform: translateY(-55px); opacity: 0; } 100% { transform: translateY(0); opacity: 0.86; } }
+  @keyframes s5FanBot2 { 0% { transform: translateY(-110px); opacity: 0; } 100% { transform: translateY(0); opacity: 0.56; } }
+  @keyframes s5SlideRight {
+    0%, 100% { transform: translateX(-28px); }
+    50%      { transform: translateX(28px); }
+  }
+  @keyframes s5SlideLeft {
+    0%, 100% { transform: translateX(28px); }
+    50%      { transform: translateX(-28px); }
+  }
+  @keyframes s5CorePump {
+    0%, 100% { transform: scale(1.0); letter-spacing: 0.12em; }
+    50%      { transform: scale(1.055); letter-spacing: 0.16em; }
+  }
+  @keyframes s5RingBeat {
+    0%, 100% { box-shadow: 0 0 0 5px var(--halo), 0 0 0 10px var(--ink); }
+    50%      { box-shadow: 0 0 0 8px var(--halo), 0 0 0 15px var(--ink); }
+  }
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+  <defs>
+    <filter id="ink-grit" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="banner-viewport" id="banner-viewport">
+  <div class="camera-rig" id="camera-rig">
+    <!-- z:2 Halftone Print Dots -->
+    <div class="halftone-layer" id="halftone-layer"></div>
+
+    <!-- z:4 Full-Bleed Intense Pitch-Black Art Splash + Speed Lines Canvas -->
+    <canvas id="fx-canvas" width="1470" height="672"></canvas>
+
+    <!-- z:5 Giant Bold Kanji Watermark -->
+    <div class="jp-kanji-bg" id="jp-kanji-wrap">
+      <div class="jp-kanji-glyph" id="jp-kanji">壱</div>
+    </div>
+
+    <!-- z:6 Bold Vertical Japanese Ticker Columns -->
+    <div class="jp-ticker-wrap" id="jp-layer">
+      <div class="jp-col jp-col-left" id="jp-col-l">アジニング・衝撃・美学・無双・限界突破・覚醒・集中・壱弐参肆伍・アジニング・衝撃</div>
+      <div class="jp-col jp-col-right" id="jp-col-r">衝撃・覚醒・無双・アジニング・集中・壱弐参肆伍・東京・美学・限界突破・衝撃・覚醒</div>
+      <div class="jp-col jp-col-inner-l">東京 // ２０２７ // アジニング // 衝撃 // 壱弐参肆伍 // 東京 // ２０２７</div>
+      <div class="jp-col jp-col-inner-r">アートデプト // 集中線 // 限界突破 // アジニング // アートデプト // 集中線</div>
+    </div>
+
+    <!-- z:9 Inverted Solid High-Contrast Ribbons -->
+    <div class="jp-ribbon jp-ribbon-top" id="jp-ribbon-top-wrap">
+      <span class="jp-ribbon-track" id="jp-ribbon-t"></span>
+    </div>
+    <div class="jp-ribbon jp-ribbon-bot" id="jp-ribbon-bot-wrap">
+      <span class="jp-ribbon-track" id="jp-ribbon-b"></span>
+    </div>
+
+    <!-- z:18 Center Name Stage: 5 Styles -->
+    <div class="name-stage">
+      <div class="name-slot mode-style-1 enter-snap" id="name-slot">
+
+        <!-- STYLE 01: CONDENSED -->
+        <div class="name-text s1-condensed">
+          <div class="s1-top-micro" id="s1-micro">ART DEPT. // 01</div>
+          <div class="s1-row">
+            <span class="s1-side">NO.01</span>
+            <span class="s1-main" data-name="upper">AJININGG</span>
+            <span class="s1-side">2027</span>
+          </div>
+          <div class="s1-sub" data-jp-sub="1">アジニング</div>
+        </div>
+
+        <!-- STYLE 02: OUTLINE -->
+        <div class="name-text s2-manga">
+          <div class="s2-wrap">
+            <span class="s2-echo s2-echo-2" data-name="exact">Ajiningg</span>
+            <span class="s2-echo s2-echo-1" data-name="exact">Ajiningg</span>
+            <span class="s2-main" data-name="exact">Ajiningg</span>
+          </div>
+          <div class="s2-tag" id="s2-tag-el">アジニング // 弐</div>
+        </div>
+
+        <!-- STYLE 03: SPLIT GRIT -->
+        <div class="name-text s3-split">
+          <div class="s3-box">
+            <div class="s3-stack">
+              <span class="s3-base" data-name="upper">AJININGG</span>
+              <span class="s3-top" data-name="upper">AJININGG</span>
+              <span class="s3-bot" data-name="upper">AJININGG</span>
+            </div>
+            <div class="s3-cutline"></div>
+          </div>
+          <div class="s3-barcode" aria-hidden="true">
+            <i style="width:4px;--bi:0"></i><i style="width:2px;--bi:1"></i><i style="width:7px;--bi:2"></i>
+            <i style="width:3px;--bi:3"></i><i style="width:6px;--bi:4"></i><i style="width:2px;--bi:5"></i>
+            <i style="width:5px;--bi:6"></i><i style="width:8px;--bi:7"></i><i style="width:2px;--bi:8"></i>
+            <i style="width:4px;--bi:9"></i><i style="width:6px;--bi:10"></i><i style="width:2px;--bi:11"></i>
+            <i style="width:7px;--bi:12"></i><i style="width:3px;--bi:13"></i><i style="width:5px;--bi:14"></i>
+            <i style="width:2px;--bi:15"></i><i style="width:6px;--bi:16"></i><i style="width:3px;--bi:17"></i>
+          </div>
+        </div>
+
+        <!-- STYLE 04: RAZOR CUT (REPLACES SCRIBBLE!) -->
+        <div class="name-text s4-razor">
+          <div class="s4-frame">
+            <span class="s4-bracket s4-br-tl"></span>
+            <span class="s4-bracket s4-br-br"></span>
+            <div class="s4-word" id="s4-word-container"></div>
+            <div class="s4-glint" aria-hidden="true"></div>
+          </div>
+          <div class="s4-sub-row">
+            <span class="s4-slashes">///</span>
+            <div class="s4-sub-jp" data-jp-sub="1">アジニング</div>
+            <span class="s4-slashes">\\\\\\</span>
+          </div>
+          <div class="s4-speedbar" aria-hidden="true"></div>
+        </div>
+
+        <!-- STYLE 05: ECHO -->
+        <div class="name-text s5-poster">
+          <div class="s5-echo-line s5-top-2" data-name="upper">AJININGG</div>
+          <div class="s5-echo-line s5-top-1" data-name="upper">AJININGG</div>
+          <div class="s5-core-block" data-name="upper">AJININGG</div>
+          <div class="s5-echo-line s5-bot-1" data-name="upper">AJININGG</div>
+          <div class="s5-echo-line s5-bot-2" data-name="upper">AJININGG</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- z:26 Diagonal Impact Slash -->
+    <div class="impact-slash" id="impact-slash"></div>
+
+    <!-- z:22-24 Frame, Reg Marks & Metadata Stamps -->
+    <div class="zine-frame"></div>
+    <div class="reg-mark reg-tl"></div>
+    <div class="reg-mark reg-tr"></div>
+    <div class="reg-mark reg-bl"></div>
+    <div class="reg-mark reg-br"></div>
+
+    <div class="meta-stamp-top">
+      <span class="meta-box" id="top-stamp">ART DEPT.</span>
+      <span id="top-sub">TOKYO // 2027</span>
+    </div>
+
+    <div class="meta-stamp-bot">
+      <div class="jp-sub-label" id="bot-jp-badge">衝撃美学 // アジニング</div>
+      <div class="style-counter">
+        <span id="style-idx-lbl">01 / 05</span>
+        <div class="counter-dots" id="counter-dots">
+          <span class="counter-dot active"></span>
+          <span class="counter-dot"></span>
+          <span class="counter-dot"></span>
+          <span class="counter-dot"></span>
+          <span class="counter-dot"></span>
+        </div>
+        <span id="style-name-lbl">CONDENSED</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.__BAKED_CONFIG__ = ${safeJson};<\/script>
+<script>
+(() => {
+  'use strict';
+
+  const DEFAULT_CONFIG = {
+    name: 'Ajiningg',
+    jpText: 'アジニング',
+    topStamp: 'ART DEPT.',
+    topSub: 'TOKYO // 2027',
+    botPrefix: '衝撃美学',
+    ribbonTop: 'アジニング ★ 衝撃 ★ 美学 ★ 覚醒 ★ 無双 ★ 限界突破 ★',
+    ribbonBot: '壱・弐・参・肆・伍 // AJININGG ART DEPT // 1470×672 //',
+    backdrop: 'white',
+    cutMs: 2200,
+    bgIntensity: 100,
+    lockStyle: 0,
+    showJpBg: true,
+    showSpeedLines: true,
+    showSplashes: true,
+    showSlash: true,
+    showHalftone: true,
+    showShake: true,
+    invertFlash: true,
+    previewRatio: 1
+  };
+
+  function loadConfig() {
+    const baked = window.__BAKED_CONFIG__ || {};
+    const params = new URLSearchParams(window.location.search);
+    const cfg = { ...DEFAULT_CONFIG, ...baked };
+
+    ['name', 'jpText', 'topStamp', 'topSub', 'botPrefix', 'ribbonTop', 'ribbonBot', 'backdrop'].forEach(k => {
+      if (params.has(k)) cfg[k] = params.get(k);
+    });
+    if (params.has('cutMs')) {
+      const n = parseInt(params.get('cutMs'), 10);
+      if (!Number.isNaN(n) && n >= 400 && n <= 5000) cfg.cutMs = n;
+    }
+    if (params.has('bgIntensity')) {
+      const b = parseInt(params.get('bgIntensity'), 10);
+      if (!Number.isNaN(b) && b >= 40 && b <= 100) cfg.bgIntensity = b;
+    }
+    if (params.has('style')) {
+      const s = parseInt(params.get('style'), 10);
+      if (!Number.isNaN(s) && s >= 0 && s <= 5) cfg.lockStyle = s;
+    }
+    return cfg;
+  }
+
+  let CONFIG = loadConfig();
+
+  const STYLES = [
+    { id: 1, kanji: '壱', code: 'CONDENSED',  tag: 'ART DEPT. // 01',  angle: -18 },
+    { id: 2, kanji: '弐', code: 'OUTLINE',    tag: 'MANGA CUT // 02',  angle:  14 },
+    { id: 3, kanji: '参', code: 'SPLIT GRIT', tag: 'ZINE PRINT // 03', angle: -11 },
+    { id: 4, kanji: '肆', code: 'RAZOR CUT',  tag: 'CHEVRON // 04',    angle:  20 },
+    { id: 5, kanji: '伍', code: 'ECHO STACK', tag: 'CLIMAX // 05',     angle: -24 }
+  ];
+
+  const W = 1470;
+  const H = 672;
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  const particles = [];
+
+  let activeStyleIdx = 0;
+  let boltSeed = 1;
+  let lastBoltTick = 0;
+  let glitchSeed = 1;
+  let lastGlitchTick = 0;
+  let speedSeed = 1;
+  let lastSpeedTick = 0;
+
+  function prand(seed) {
+    const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function currentInk() {
+    if (document.body.classList.contains('impact-invert')) {
+      return document.body.classList.contains('backdrop-black') ? '#000000' : '#FFFFFF';
+    }
+    return document.body.classList.contains('backdrop-black') ? '#FFFFFF' : '#000000';
+  }
+
+  function currentHalo() {
+    if (document.body.classList.contains('impact-invert')) {
+      return document.body.classList.contains('backdrop-black') ? '#FFFFFF' : '#000000';
+    }
+    return document.body.classList.contains('backdrop-black') ? '#000000' : '#FFFFFF';
+  }
+
+  /* ======================================================================
+     INTENSE, PITCH-BLACK, ALIVE FULL-BLEED CANVAS ART SPLASHES (z:4)
+     ====================================================================== */
+
+  // 01: High-Voltage Lightning Storm (erupts from all 4 edges!)
+  function drawLightningBolt(x1, y1, x2, y2, segs, amp, width, seed, ink, halo, alpha) {
+    const pts = [[x1, y1]];
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      const off = (prand(seed + i * 3.7) - 0.5) * 2 * amp;
+      pts.push([x1 + dx * t + nx * off, y1 + dy * t + ny * off]);
+    }
+    pts.push([x2, y2]);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineJoin = 'miter';
+    ctx.lineCap = 'square';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+    ctx.stroke();
+
+    if (width >= 7) {
+      ctx.strokeStyle = halo;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Secondary crisp forks
+    if (width >= 8) {
+      const forkIdx = 2 + Math.floor(prand(seed + 11) * Math.max(1, segs - 4));
+      const fp = pts[forkIdx];
+      const angle = Math.atan2(dy, dx) + (prand(seed + 19) > 0.5 ? 0.65 : -0.65);
+      const flen = 90 + prand(seed + 23) * 140;
+      drawLightningBolt(fp[0], fp[1], fp[0] + Math.cos(angle) * flen, fp[1] + Math.sin(angle) * flen, 5, 22, width * 0.45, seed + 41, ink, halo, alpha * 0.9);
+    }
+  }
+
+  function drawBg01Lightning(now, ink, halo, intensity) {
+    if (now - lastBoltTick > 95) {
+      lastBoltTick = now;
+      boltSeed = (boltSeed + 3.17) % 1000;
+    }
+
+    // Heavy solid black corner impact flash wedges
+    ctx.save();
+    ctx.globalAlpha = intensity * 0.92;
+    ctx.fillStyle = ink;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(250, 0); ctx.lineTo(0, 185); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W, H); ctx.lineTo(W - 250, H); ctx.lineTo(W, H - 185); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Branching main trunks from all 4 edges
+    drawLightningBolt(60 + prand(boltSeed) * 200, -10, 560, 682, 10, 48, 14, boltSeed + 1, ink, halo, intensity);
+    drawLightningBolt(W - 60 - prand(boltSeed + 2) * 200, -10, 910, 682, 10, 48, 14, boltSeed + 5, ink, halo, intensity);
+    drawLightningBolt(-10, 120 + prand(boltSeed + 3) * 180, 540, 320, 8, 34, 10, boltSeed + 9, ink, halo, intensity);
+    drawLightningBolt(W + 10, 360 + prand(boltSeed + 4) * 180, 930, 350, 8, 34, 10, boltSeed + 13, ink, halo, intensity);
+    drawLightningBolt(420, -10, 1050, 682, 12, 36, 7, boltSeed + 17, ink, halo, intensity * 0.55);
+    drawLightningBolt(1050, -10, 420, 682, 12, 36, 7, boltSeed + 21, ink, halo, intensity * 0.55);
+
+    // Flying sharp electric triangle sparks
+    ctx.save();
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = intensity * 0.92;
+    for (let i = 0; i < 16; i++) {
+      const side = i % 2 === 0;
+      const sx = side ? 40 + prand(boltSeed + i * 2.1) * 320 : W - 40 - prand(boltSeed + i * 2.7) * 320;
+      const sy = 40 + prand(boltSeed + i * 5.3) * (H - 80);
+      const sz = 9 + prand(boltSeed + i * 8.1) * 18;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(prand(boltSeed + i * 4.4) * Math.PI * 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 0.55, sz * 0.7);
+      ctx.lineTo(-sz * 0.55, sz * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 02: Kinetic Box Flow (Diagonal Matrix)
+  function drawBg02BoxFlow(now, ink, halo, intensity) {
+    const t = now * 0.001;
+
+    // Crisp shifting blueprint grid
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = intensity * 0.34;
+    const gSize = 68;
+    const gxOff = (t * 48) % gSize;
+    const gyOff = (t * 28) % gSize;
+    for (let x = -gSize; x <= W + gSize; x += gSize) {
+      ctx.beginPath(); ctx.moveTo(x + gxOff, 0); ctx.lineTo(x + gxOff, H); ctx.stroke();
+    }
+    for (let y = -gSize; y <= H + gSize; y += gSize) {
+      ctx.beginPath(); ctx.moveTo(0, y + gyOff); ctx.lineTo(W, y + gyOff); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3 dense parallax lanes of flowing modular squares & rectangles
+    const lanes = [
+      { count: 14, spdX: 110, spdY: -62, sizeMin: 44, sizeMax: 92, alpha: 0.92 },
+      { count: 16, spdX: -145, spdY: 75, sizeMin: 30, sizeMax: 68, alpha: 0.85 },
+      { count: 12, spdX: 185, spdY: -95, sizeMin: 22, sizeMax: 52, alpha: 0.78 }
+    ];
+
+    lanes.forEach((lane, lIdx) => {
+      for (let i = 0; i < lane.count; i++) {
+        const s = lIdx * 100 + i * 7.3;
+        const w = lane.sizeMin + prand(s + 1) * (lane.sizeMax - lane.sizeMin);
+        const h = w * (0.72 + prand(s + 2) * 0.45);
+        const rawX = prand(s + 3) * (W + 300) + t * lane.spdX;
+        const rawY = prand(s + 4) * (H + 220) + t * lane.spdY;
+        const x = ((rawX % (W + 300)) + (W + 300)) % (W + 300) - 150;
+        const y = ((rawY % (H + 220)) + (H + 220)) % (H + 220) - 110;
+
+        const kind = (i + lIdx + Math.floor(t * 1.4)) % 4;
+        ctx.save();
+        ctx.globalAlpha = intensity * lane.alpha;
+        ctx.translate(x + w / 2, y + h / 2);
+        if (i % 5 === 0) ctx.rotate(Math.sin(t * 2 + i) * 0.14);
+
+        if (kind === 0) {
+          // Solid pitch-black tile
+          ctx.fillStyle = ink;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+        } else if (kind === 1) {
+          // Bold 5px-stroked hollow halo block
+          ctx.fillStyle = halo;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 5;
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+        } else if (kind === 2) {
+          // Diagonal hazard-striped square
+          ctx.fillStyle = halo;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-w / 2, -h / 2, w, h);
+          ctx.clip();
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 5;
+          for (let d = -w - h; d < w + h; d += 14) {
+            ctx.beginPath();
+            ctx.moveTo(d, -h);
+            ctx.lineTo(d + h * 1.5, h);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+        } else {
+          // Cross-marked target tile
+          ctx.fillStyle = halo;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2, h / 2);
+          ctx.moveTo(w / 2, -h / 2); ctx.lineTo(-w / 2, h / 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    });
+  }
+
+  // 03: Brutalist Glitch Tear & Shatter Matrix (~14fps stepped)
+  function drawBg03Glitch(now, ink, halo, intensity) {
+    if (now - lastGlitchTick > 72) {
+      lastGlitchTick = now;
+      glitchSeed = (glitchSeed + 2.71) % 1000;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = intensity;
+
+    // Giant opposing corner diagonal crosshatch slabs
+    const drawCornerSlab = (flip) => {
+      ctx.save();
+      ctx.beginPath();
+      if (!flip) {
+        ctx.moveTo(0, 0); ctx.lineTo(440, 0); ctx.lineTo(0, 290);
+      } else {
+        ctx.moveTo(W, H); ctx.lineTo(W - 440, H); ctx.lineTo(W, H - 290);
+      }
+      ctx.closePath();
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = intensity * 0.92;
+      ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = halo;
+      ctx.lineWidth = 6;
+      const jitter = (prand(glitchSeed) - 0.5) * 14;
+      for (let d = -400; d < W + 400; d += 22) {
+        ctx.beginPath();
+        ctx.moveTo(d + jitter, 0);
+        ctx.lineTo(d - 320 + jitter, H);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    drawCornerSlab(false);
+    drawCornerSlab(true);
+
+    // Massive solid pitch-black horizontal rip/tear bars
+    for (let i = 0; i < 16; i++) {
+      const y = prand(glitchSeed + i * 3.1) * H;
+      const h = 8 + prand(glitchSeed + i * 5.9) * 34;
+      const w = 180 + prand(glitchSeed + i * 2.3) * 620;
+      const x = prand(glitchSeed + i * 7.7) * (W - w * 0.4) - w * 0.2;
+      ctx.fillStyle = i % 5 === 0 ? halo : ink;
+      ctx.globalAlpha = intensity * (0.62 + prand(glitchSeed + i) * 0.36);
+      ctx.fillRect(x, y, w, h);
+    }
+
+    // Sharp angular shattered polygon shards flying outward from edges
+    for (let i = 0; i < 14; i++) {
+      const left = i % 2 === 0;
+      const cx = left ? prand(glitchSeed + i * 4.2) * 380 : W - prand(glitchSeed + i * 4.8) * 380;
+      const cy = prand(glitchSeed + i * 6.1) * H;
+      const sz = 24 + prand(glitchSeed + i * 2.9) * 58;
+      ctx.fillStyle = i % 3 === 0 ? halo : ink;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = intensity * 0.94;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - sz);
+      ctx.lineTo(cx + sz * 0.9, cy + sz * 0.3);
+      ctx.lineTo(cx - sz * 0.7, cy + sz * 0.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // 04: Overdrive Chevron Rush & Blade Sweep (>>> <<<)
+  function drawBg04ChevronRush(now, ink, halo, intensity) {
+    const t = now * 0.001;
+    const step = 108;
+    const shift = (t * 280) % step;
+
+    ctx.save();
+    ctx.globalAlpha = intensity;
+    ctx.fillStyle = ink;
+
+    // Massive bold marching >>> chevron arrows from LEFT edge inward
+    for (let x = -step * 2 + shift; x < 710; x += step) {
+      const distFade = Math.max(0.28, 1 - Math.max(0, (x - 420) / 360));
+      ctx.globalAlpha = intensity * 0.94 * distFade;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 58, 0);
+      ctx.lineTo(x + 215, H / 2);
+      ctx.lineTo(x + 58, H);
+      ctx.lineTo(x, H);
+      ctx.lineTo(x + 157, H / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Massive bold marching <<< chevron arrows from RIGHT edge inward
+    for (let x = W + step * 2 - shift; x > 760; x -= step) {
+      const distFade = Math.max(0.28, 1 - Math.max(0, (1050 - x) / 360));
+      ctx.globalAlpha = intensity * 0.94 * distFade;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x - 58, 0);
+      ctx.lineTo(x - 215, H / 2);
+      ctx.lineTo(x - 58, H);
+      ctx.lineTo(x, H);
+      ctx.lineTo(x - 157, H / 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Sawtooth black spikes marching along top & bottom edges
+    ctx.globalAlpha = intensity * 0.95;
+    const tooth = 64;
+    const tShift = (t * 140) % tooth;
+    for (let x = -tooth + tShift; x < W + tooth; x += tooth) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + tooth / 2, 46);
+      ctx.lineTo(x + tooth, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x, H);
+      ctx.lineTo(x + tooth / 2, H - 46);
+      ctx.lineTo(x + tooth, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Fast diagonal katana slash streaks whipping across canvas
+    for (let i = 0; i < 4; i++) {
+      const sx = ((t * 1200 + i * 480) % (W + 700)) - 350;
+      ctx.globalAlpha = intensity * 0.85;
+      ctx.beginPath();
+      ctx.moveTo(sx, -20);
+      ctx.lineTo(sx + 26, -20);
+      ctx.lineTo(sx - 230, H + 20);
+      ctx.lineTo(sx - 256, H + 20);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // 05: Op-Art Contour Storm & Checker Wedges
+  function drawBg05OpArt(now, ink, halo, intensity) {
+    const t = now * 0.001;
+    const cx = W / 2, cy = H / 2;
+
+    // Rotating radial black sector blades
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(t * 0.28);
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = intensity * 0.24;
+    const blades = 10;
+    for (let i = 0; i < blades; i++) {
+      const a0 = (i / blades) * Math.PI * 2;
+      const a1 = a0 + (Math.PI * 2) / (blades * 2.4);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 960, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Thick undulating concentric elliptical contour rings radiating outward
+    ctx.save();
+    ctx.strokeStyle = ink;
+    const ringGap = 62;
+    const ringPhase = (t * 85) % ringGap;
+    for (let r = ringPhase; r < 980; r += ringGap) {
+      ctx.lineWidth = 14 + (r / 980) * 10;
+      ctx.globalAlpha = intensity * (0.48 + (r / 980) * 0.48);
+      ctx.beginPath();
+      const segs = 64;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const wobble = Math.sin(a * 6 + t * 3.5 + r * 0.02) * 12;
+        const px = cx + Math.cos(a) * (r * 1.15 + wobble);
+        const py = cy + Math.sin(a) * (r * 0.62 + wobble * 0.6);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Bold sliding checkerboard wedges anchored in all 4 corners
+    const drawCheckerCorner = (x0, y0, mx, my) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x0 + mx * 360, y0);
+      ctx.lineTo(x0, y0 + my * 260);
+      ctx.closePath();
+      ctx.clip();
+      const cs = 28;
+      const off = (t * 32) % (cs * 2);
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = intensity * 0.94;
+      for (let y = -cs * 2; y < H + cs * 2; y += cs) {
+        for (let x = -cs * 2; x < W + cs * 2; x += cs) {
+          if ((Math.floor(x / cs) + Math.floor(y / cs)) % 2 === 0) {
+            ctx.fillRect(x + off, y, cs, cs);
+          }
+        }
+      }
+      ctx.restore();
+    };
+    drawCheckerCorner(0, 0, 1, 1);
+    drawCheckerCorner(W, 0, -1, 1);
+    drawCheckerCorner(0, H, 1, -1);
+    drawCheckerCorner(W, H, -1, -1);
+  }
+
+  // Intense stepped Manga Speed Lines (集中線)
+  function drawMangaSpeedLines(now, ink, intensity) {
+    if (now - lastSpeedTick > 72) {
+      lastSpeedTick = now;
+      speedSeed = (speedSeed + 1.91) % 1000;
+    }
+    const cx = W / 2, cy = H / 2, lineCount = 66;
+    ctx.save();
+    ctx.fillStyle = ink;
+    for (let i = 0; i < lineCount; i++) {
+      const r1 = Math.sin(speedSeed * 19.3 + i * 11.7) * 0.5 + 0.5;
+      const r2 = Math.cos(speedSeed * 7.1 + i * 23.1) * 0.5 + 0.5;
+      if (r1 < 0.28) continue;
+      const a = (i / lineCount) * Math.PI * 2 + (r2 - 0.5) * 0.05;
+      const innerRx = 415 + r1 * 195;
+      const innerRy = 175 + r1 * 95;
+      const outerR = 990;
+      const halfSpread = 0.004 + r2 * 0.011;
+      ctx.globalAlpha = intensity * (0.82 + r1 * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * innerRx, cy + Math.sin(a) * innerRy);
+      ctx.lineTo(cx + Math.cos(a - halfSpread) * outerR, cy + Math.sin(a - halfSpread) * outerR);
+      ctx.lineTo(cx + Math.cos(a + halfSpread) * outerR, cy + Math.sin(a + halfSpread) * outerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Impact Cut Burst Particles (matched per style!)
+  function spawnBurstParticles(count = 26) {
+    const stId = STYLES[activeStyleIdx].id;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 290 + Math.random() * 540;
+      particles.push({
+        x: W / 2 + Math.cos(a) * (170 + Math.random() * 140),
+        y: H / 2 + Math.sin(a) * (50 + Math.random() * 65),
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd * 0.65,
+        r: 7 + Math.random() * 13,
+        kind: stId,
+        filled: i % 3 !== 0,
+        age: 0,
+        life: 0.45 + Math.random() * 0.40,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 9
+      });
+    }
+  }
+
+  let lastTs = performance.now();
+  function renderLoop(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+
+    ctx.clearRect(0, 0, W, H);
+    const ink = currentInk();
+    const halo = currentHalo();
+    const intensity = Math.max(0.4, Math.min(1, Number(CONFIG.bgIntensity ?? 100) / 100));
+    const stId = STYLES[activeStyleIdx].id;
+
+    if (CONFIG.showSplashes) {
+      switch (stId) {
+        case 1: drawBg01Lightning(now, ink, halo, intensity); break;
+        case 2: drawBg02BoxFlow(now, ink, halo, intensity); break;
+        case 3: drawBg03Glitch(now, ink, halo, intensity); break;
+        case 4: drawBg04ChevronRush(now, ink, halo, intensity); break;
+        case 5: drawBg05OpArt(now, ink, halo, intensity); break;
+      }
+    }
+
+    if (CONFIG.showSpeedLines) {
+      drawMangaSpeedLines(now, ink, intensity);
+    }
+
+    // Dynamic impact burst particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      const t = p.age / p.life;
+      if (t >= 1) { particles.splice(i, 1); continue; }
+
+      p.vx *= (1 - 3.6 * dt);
+      p.vy *= (1 - 3.6 * dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+
+      const sc = 1 - t * 0.65;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - t * 0.9);
+      ctx.fillStyle = p.filled ? ink : halo;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3;
+
+      const s = p.r * 1.5 * sc;
+      if (p.kind === 1) {
+        // Lightning triangles
+        ctx.beginPath(); ctx.moveTo(0, -s * 1.2); ctx.lineTo(s * 0.6, s * 0.8); ctx.lineTo(-s * 0.6, s * 0.5); ctx.closePath();
+        ctx.fill(); if (!p.filled) ctx.stroke();
+      } else if (p.kind === 2) {
+        // Sharp spinning squares
+        ctx.fillRect(-s / 2, -s / 2, s, s);
+        ctx.strokeRect(-s / 2, -s / 2, s, s);
+      } else if (p.kind === 3) {
+        // Horizontal glitch rectangles
+        ctx.fillRect(-s * 1.2, -s * 0.3, s * 2.4, s * 0.6);
+        if (!p.filled) ctx.strokeRect(-s * 1.2, -s * 0.3, s * 2.4, s * 0.6);
+      } else if (p.kind === 4) {
+        // Sweeping blade wedges
+        ctx.beginPath(); ctx.moveTo(-s * 1.4, 0); ctx.lineTo(s * 1.4, -s * 0.45); ctx.lineTo(s * 0.7, s * 0.45); ctx.closePath();
+        ctx.fill(); if (!p.filled) ctx.stroke();
+      } else {
+        // Expanding ring shards
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.7, 0, Math.PI * 1.4); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    requestAnimationFrame(renderLoop);
+  }
+  requestAnimationFrame(renderLoop);
+
+  /* ======================================================================
+     TEXT SYNC, PER-CHAR RAZOR SPLIT & STYLE SWITCHER
+     ====================================================================== */
+  const cameraRig = document.getElementById('camera-rig');
+  const nameSlot = document.getElementById('name-slot');
+  const jpKanji = document.getElementById('jp-kanji');
+  const impactSlash = document.getElementById('impact-slash');
+  const styleIdxLbl = document.getElementById('style-idx-lbl');
+  const styleNameLbl = document.getElementById('style-name-lbl');
+  const dots = document.querySelectorAll('#counter-dots .counter-dot');
+  const s1Micro = document.getElementById('s1-micro');
+  const s2TagEl = document.getElementById('s2-tag-el');
+  const s4WordContainer = document.getElementById('s4-word-container');
+
+  let cycleTimer = null;
+
+  function buildSeamlessRibbon(rawText, fallbackText) {
+    const src = (rawText !== undefined && rawText !== null && String(rawText).trim() !== '')
+      ? String(rawText).trim()
+      : fallbackText;
+    const unit = (src.endsWith('//') || src.endsWith('★') || src.endsWith('・') || src.endsWith('|'))
+      ? src + ' '
+      : src + ' // ';
+    const reps = Math.max(2, Math.ceil(160 / Math.max(6, unit.length)));
+    const half = unit.repeat(reps);
+    return half + half;
+  }
+
+  function renderS4Chars(upperName) {
+    s4WordContainer.innerHTML = '';
+    const chars = Array.from(upperName);
+    chars.forEach((ch, i) => {
+      const span = document.createElement('span');
+      span.className = 's4-char';
+      span.style.setProperty('--ci', String(i));
+      span.textContent = ch === ' ' ? '\\u00A0' : ch;
+      s4WordContainer.appendChild(span);
+    });
+  }
+
+  function applyTexts() {
+    const nm = (CONFIG.name || 'Ajiningg').trim() || 'Ajiningg';
+    const upper = nm.toUpperCase();
+    document.querySelectorAll('[data-name="exact"]').forEach(el => el.textContent = nm);
+    document.querySelectorAll('[data-name="upper"]').forEach(el => el.textContent = upper);
+    renderS4Chars(upper);
+
+    const jp = (CONFIG.jpText || 'アジニング').trim() || 'アジニング';
+    document.querySelectorAll('[data-jp-sub="1"]').forEach(el => el.textContent = jp);
+    if (s2TagEl) s2TagEl.textContent = jp + ' // ' + STYLES[activeStyleIdx].kanji;
+
+    const botPrefix = (CONFIG.botPrefix !== undefined ? String(CONFIG.botPrefix) : '衝撃美学').trim();
+    document.getElementById('bot-jp-badge').textContent = botPrefix ? (botPrefix + ' // ' + jp) : jp;
+
+    const colText = jp + '・衝撃・美学・無双・限界突破・覚醒・集中・壱弐参肆伍・' + jp + '・衝撃';
+    document.getElementById('jp-col-l').textContent = colText;
+    document.getElementById('jp-col-r').textContent = '衝撃・覚醒・無双・' + jp + '・集中・壱弐参肆伍・東京・美学・限界突破';
+
+    const fbTop = jp + ' ★ 衝撃 ★ 美学 ★ 覚醒 ★ 無双 ★ 限界突破 ★';
+    const fbBot = '壱・弐・参・肆・伍 // ' + upper + ' ART DEPT // 1470×672 //';
+    document.getElementById('jp-ribbon-t').textContent = buildSeamlessRibbon(CONFIG.ribbonTop, fbTop);
+    document.getElementById('jp-ribbon-b').textContent = buildSeamlessRibbon(CONFIG.ribbonBot, fbBot);
+
+    document.getElementById('top-stamp').textContent = CONFIG.topStamp || 'ART DEPT.';
+    document.getElementById('top-sub').textContent = CONFIG.topSub || 'TOKYO // 2027';
+
+    document.getElementById('jp-layer').style.display = CONFIG.showJpBg ? 'block' : 'none';
+    document.getElementById('jp-kanji-wrap').style.display = CONFIG.showJpBg ? 'grid' : 'none';
+    document.getElementById('jp-ribbon-top-wrap').style.display = CONFIG.showJpBg ? 'flex' : 'none';
+    document.getElementById('jp-ribbon-bot-wrap').style.display = CONFIG.showJpBg ? 'flex' : 'none';
+    document.getElementById('halftone-layer').style.display = CONFIG.showHalftone ? 'block' : 'none';
+
+    document.body.classList.remove('backdrop-black', 'backdrop-transparent');
+    if (CONFIG.backdrop === 'black') document.body.classList.add('backdrop-black');
+    if (CONFIG.backdrop === 'transparent') document.body.classList.add('backdrop-transparent');
+
+    document.documentElement.style.setProperty('--bg-intensity', String(Math.max(0.4, Math.min(1, Number(CONFIG.bgIntensity ?? 100) / 100))));
+    document.documentElement.style.setProperty('--preview-ratio', String(CONFIG.previewRatio || 1));
+  }
+
+  function showStyle(idx, withImpact = true) {
+    activeStyleIdx = ((idx % 5) + 5) % 5;
+    const st = STYLES[activeStyleIdx];
+
+    nameSlot.className = 'name-slot mode-style-' + st.id;
+    void nameSlot.offsetWidth;
+    nameSlot.classList.add('enter-snap');
+
+    jpKanji.textContent = st.kanji;
+    jpKanji.classList.remove('pop');
+    void jpKanji.offsetWidth;
+    jpKanji.classList.add('pop');
+
+    if (s1Micro) s1Micro.textContent = st.tag;
+    if (s2TagEl) s2TagEl.textContent = (CONFIG.jpText || 'アジニング').trim() + ' // ' + st.kanji;
+    styleIdxLbl.textContent = '0' + st.id + ' / 05';
+    styleNameLbl.textContent = st.code;
+    dots.forEach((d, i) => d.classList.toggle('active', i === activeStyleIdx));
+
+    if (withImpact) {
+      if (CONFIG.showSplashes) spawnBurstParticles(26);
+
+      if (CONFIG.showSlash) {
+        impactSlash.style.setProperty('--slash-angle', st.angle + 'deg');
+        impactSlash.classList.remove('fire');
+        void impactSlash.offsetWidth;
+        impactSlash.classList.add('fire');
+      }
+
+      if (CONFIG.showShake) {
+        cameraRig.classList.remove('do-shake');
+        void cameraRig.offsetWidth;
+        cameraRig.classList.add('do-shake');
+      }
+
+      if (CONFIG.invertFlash) {
+        document.body.classList.add('impact-invert');
+        setTimeout(() => document.body.classList.remove('impact-invert'), 68);
+      }
+    }
+  }
+
+  function startLoop() {
+    clearInterval(cycleTimer);
+    if (CONFIG.lockStyle >= 1 && CONFIG.lockStyle <= 5) {
+      showStyle(CONFIG.lockStyle - 1, true);
+      return;
+    }
+    cycleTimer = setInterval(() => {
+      showStyle(activeStyleIdx + 1, true);
+    }, Math.max(650, CONFIG.cutMs || 2200));
+  }
+
+  function applyConfig(nextCfg, restartLoop = false) {
+    const prevLock = CONFIG.lockStyle;
+    const prevCut = CONFIG.cutMs;
+    CONFIG = { ...CONFIG, ...nextCfg };
+    applyTexts();
+    if (restartLoop || prevLock !== CONFIG.lockStyle || prevCut !== CONFIG.cutMs) {
+      startLoop();
+    }
+  }
+
+  window.ajininggBanner = {
+    showStyle: (num) => { clearInterval(cycleTimer); showStyle(num - 1, true); },
+    autoLoop: () => { CONFIG.lockStyle = 0; startLoop(); },
+    applyConfig
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (['1','2','3','4','5'].includes(e.key)) {
+      CONFIG.lockStyle = parseInt(e.key, 10);
+      startLoop();
+    } else if (e.key === '0' || e.key === ' ') {
+      CONFIG.lockStyle = 0;
+      showStyle(0, true);
+      startLoop();
+    }
+  });
+
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'SET_CONFIG' && msg.config) {
+      applyConfig(msg.config, !!msg.restart);
+    } else if (msg.type === 'SET_PREVIEW_RATIO') {
+      CONFIG.previewRatio = msg.previewRatio || 1;
+      document.documentElement.style.setProperty('--preview-ratio', String(CONFIG.previewRatio));
+    } else if (msg.type === 'JUMP_STYLE') {
+      showStyle((msg.style || 1) - 1, true);
+    } else if (msg.type === 'TRIGGER_IMPACT') {
+      showStyle(activeStyleIdx, true);
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const freezeParam = params.get('freeze');
+  applyTexts();
+  if (freezeParam && ['1','2','3','4','5'].includes(freezeParam)) {
+    CONFIG.lockStyle = parseInt(freezeParam, 10);
+    showStyle(CONFIG.lockStyle - 1, false);
+  } else if (CONFIG.lockStyle >= 1 && CONFIG.lockStyle <= 5) {
+    showStyle(CONFIG.lockStyle - 1, true);
+  } else {
+    showStyle(0, false);
+    startLoop();
+  }
+})();
+<\/script>
+</body>
+</html>`;
+  }
+
+  /* ======================================================================
+     STUDIO SHELL STATE & CONTROLS
+     ====================================================================== */
+  const state = {
+    name: 'Ajiningg',
+    jpText: 'アジニング',
+    topStamp: 'ART DEPT.',
+    topSub: 'TOKYO // 2027',
+    botPrefix: '衝撃美学',
+    ribbonTop: 'アジニング ★ 衝撃 ★ 美学 ★ 覚醒 ★ 無双 ★ 限界突破 ★',
+    ribbonBot: '壱・弐・参・肆・伍 // AJININGG ART DEPT // 1470×672 //',
+    backdrop: 'white',
+    cutMs: 2200,
+    bgIntensity: 100,
+    lockStyle: 0,
+    showJpBg: true,
+    showSpeedLines: true,
+    showSplashes: true,
+    showSlash: true,
+    showHalftone: true,
+    showShake: true,
+    invertFlash: true
+  };
+
+  let iframeReady = false;
+  let currentRatio = 0.65;
+
+  const iframe = document.getElementById('preview-iframe');
+  const frameOuter = document.getElementById('frame-outer');
+  const viewportWrap = document.getElementById('viewport-wrap');
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  }
+
+  function layoutViewport() {
+    const pad = 44;
+    const availW = Math.max(220, viewportWrap.clientWidth - pad);
+    const availH = Math.max(160, viewportWrap.clientHeight - pad - 24);
+    const ratio = Math.min(availW / 1470, availH / 672);
+    currentRatio = ratio;
+    frameOuter.style.width = `${Math.floor(1470 * ratio)}px`;
+    frameOuter.style.height = `${Math.floor(672 * ratio)}px`;
+    if (iframeReady && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: 'SET_PREVIEW_RATIO', previewRatio: ratio }, '*');
+    }
+  }
+
+  function syncPreview(rebuild = false, restart = false) {
+    if (!iframeReady || rebuild) {
+      iframeReady = false;
+      iframe.onload = () => {
+        iframeReady = true;
+        iframe.contentWindow?.postMessage({ type: 'SET_PREVIEW_RATIO', previewRatio: currentRatio }, '*');
+      };
+      iframe.srcdoc = buildOverlayHtml({ ...state, previewRatio: currentRatio });
+    } else if (iframe.contentWindow) {
+      iframe.contentWindow.postMessage({
+        type: 'SET_CONFIG',
+        config: { ...state, previewRatio: currentRatio },
+        restart
+      }, '*');
+    }
+  }
+
+  function bindInput(id, key, fallback) {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      state[key] = el.value || fallback;
+      syncPreview(false, false);
+    });
+  }
+
+  bindInput('inp-name', 'name', 'Ajiningg');
+  bindInput('inp-jp', 'jpText', 'アジニング');
+  bindInput('inp-stamp', 'topStamp', 'ART DEPT.');
+  bindInput('inp-sub', 'topSub', 'TOKYO // 2027');
+  bindInput('inp-bot-prefix', 'botPrefix', '');
+  bindInput('inp-ribbon-bot', 'ribbonBot', '');
+  bindInput('inp-ribbon-top', 'ribbonTop', '');
+
+  document.getElementById('inp-backdrop').addEventListener('change', (e) => {
+    state.backdrop = e.target.value;
+    syncPreview(false, false);
+  });
+
+  document.getElementById('inp-speed').addEventListener('input', (e) => {
+    state.cutMs = parseInt(e.target.value, 10);
+    document.getElementById('lbl-speed').textContent = `${(state.cutMs / 1000).toFixed(2)}s`;
+    syncPreview(false, true);
+  });
+
+  document.getElementById('inp-intensity').addEventListener('input', (e) => {
+    state.bgIntensity = parseInt(e.target.value, 10);
+    document.getElementById('lbl-intensity').textContent = `${state.bgIntensity}%`;
+    syncPreview(false, false);
+  });
+
+  function selectStyleChip(styleNum) {
+    state.lockStyle = styleNum;
+    document.querySelectorAll('#style-chips .chip-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.style, 10) === styleNum);
+    });
+    syncPreview(false, true);
+  }
+
+  document.getElementById('style-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-style]');
+    if (!btn) return;
+    selectStyleChip(parseInt(btn.dataset.style, 10));
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if (['1','2','3','4','5'].includes(e.key)) {
+      selectStyleChip(parseInt(e.key, 10));
+    } else if (e.key === '0' || e.key === ' ') {
+      e.preventDefault();
+      selectStyleChip(0);
+    }
+  });
+
+  [
+    ['chk-jp', 'showJpBg'],
+    ['chk-splash', 'showSplashes'],
+    ['chk-lines', 'showSpeedLines'],
+    ['chk-slash', 'showSlash'],
+    ['chk-halftone', 'showHalftone'],
+    ['chk-shake', 'showShake'],
+    ['chk-invert', 'invertFlash']
+  ].forEach(([id, key]) => {
+    document.getElementById(id).addEventListener('change', (e) => {
+      state[key] = e.target.checked;
+      syncPreview(false, false);
+    });
+  });
+
+  document.getElementById('btn-fire-impact').addEventListener('click', () => {
+    iframe.contentWindow?.postMessage({ type: 'TRIGGER_IMPACT' }, '*');
+  });
+
+  document.getElementById('btn-restart-loop').addEventListener('click', () => {
+    selectStyleChip(0);
+  });
+
+  document.getElementById('btn-download').addEventListener('click', () => {
+    const html = buildOverlayHtml({ ...state, previewRatio: 1 });
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const clean = (state.name || 'ajiningg').replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'ajiningg';
+    a.href = url;
+    a.download = `${clean}-1470x672-banner.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Downloaded 1470×672 HTML banner!');
+  });
+
+  document.getElementById('btn-copy-query').addEventListener('click', () => {
+    const p = new URLSearchParams({
+      name: state.name,
+      jpText: state.jpText,
+      topStamp: state.topStamp,
+      topSub: state.topSub,
+      botPrefix: state.botPrefix,
+      ribbonTop: state.ribbonTop,
+      ribbonBot: state.ribbonBot,
+      backdrop: state.backdrop,
+      cutMs: String(state.cutMs),
+      bgIntensity: String(state.bgIntensity),
+      style: String(state.lockStyle)
+    });
+    const qs = '?' + p.toString();
+    const ta = document.createElement('textarea');
+    ta.value = qs;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Copied URL query string!');
+    } catch {
+      showToast('Failed to copy query string.');
+    }
+    ta.remove();
+  });
+
+  new ResizeObserver(layoutViewport).observe(viewportWrap);
+  layoutViewport();
+  syncPreview(true, true);
+})();
+</script>
+</body>
+</html>
